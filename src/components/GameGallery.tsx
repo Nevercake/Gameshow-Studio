@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  ArrowRight,
   Camera,
   Play,
   RefreshCw,
@@ -118,21 +119,44 @@ export const GameGallery: React.FC<GameGalleryProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            onClick={onOpenPlayerJoin}
-            className="px-3.5 py-2 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Smartphone className="w-3.5 h-3.5" /> Join as Player
-          </button>
-        </div>
+        <div className="flex items-center gap-3 shrink-0"></div>
       </header>
 
       {/* Main Thumbnail Grid */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8">
-        <div className="mb-6">
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        {/* Prominent Player Quick Join Card */}
+        <div className="mb-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-sky-950/70 via-[#131F33] to-[#0E1522] border-2 border-sky-500/50 shadow-[0_12px_36px_rgba(56,189,248,0.15)] flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0 shadow-inner">
+              <Smartphone className="w-7 h-7" />
+            </div>
+            <div>
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold uppercase tracking-wider mb-1.5">
+                Player Controls
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight text-left">
+                Players join here
+              </h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenPlayerJoin}
+            className="px-6 py-3.5 rounded-xl bg-sky-400 hover:bg-sky-300 active:scale-95 text-slate-950 text-sm sm:text-base font-black inline-flex items-center justify-center gap-2.5 shadow-xl shadow-sky-400/30 transition-all cursor-pointer shrink-0"
+          >
+            <Smartphone className="w-5 h-5" />
+            <span>JOIN</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Host a Game Section Header */}
+        <div className="mb-6 border-t border-slate-800/80 pt-6">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+            Host Controls
+          </div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-            Your Games
+            Host a Game
           </h1>
         </div>
 
@@ -160,10 +184,16 @@ export const GameGallery: React.FC<GameGalleryProps> = ({
                   type="button"
                   onClick={() => onPlayGame(game)}
                   disabled={Boolean(launchingGameId) || isUploading}
-                  aria-label={`Play ${game.title}`}
-                  title={`Play ${game.title}`}
+                  aria-label={`Host ${game.title}`}
+                  title={`Host ${game.title} (Launches Host Studio)`}
                   className="w-full h-full block text-left relative overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 >
+                  {/* Host indicator badge */}
+                  <div className="absolute top-3 left-3 z-10 px-3 py-1 rounded-xl bg-slate-950/85 backdrop-blur-md border border-white/20 text-xs font-bold text-slate-200 pointer-events-none flex items-center gap-1.5 shadow-md">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                    <span>Host {game.title}</span>
+                  </div>
+
                   {game.thumbnailUrl ? (
                     <img
                       src={game.thumbnailUrl}
@@ -196,10 +226,11 @@ export const GameGallery: React.FC<GameGalleryProps> = ({
                   {/* Elegant dark hover scrim */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-                  {/* Centered subtle play icon on hover */}
+                  {/* Centered subtle play badge on hover */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-14 h-14 rounded-full bg-slate-950/75 backdrop-blur-md border border-white/20 flex items-center justify-center text-amber-400 shadow-2xl opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 transition-all duration-300">
-                      <Play className="w-6 h-6 fill-current translate-x-0.5" />
+                    <div className="px-5 py-2.5 rounded-full bg-slate-950/85 backdrop-blur-md border border-amber-400/50 flex items-center gap-2 text-amber-400 shadow-2xl opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-300">
+                      <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                      <span className="text-xs font-black uppercase tracking-wider">Host Game</span>
                     </div>
                   </div>
 
