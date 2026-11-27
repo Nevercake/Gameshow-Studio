@@ -6,14 +6,30 @@ import {
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+const fallbackConfig = {
+  apiKey: '',
+  authDomain: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: '',
+};
+
+let firebaseConfig: any = fallbackConfig;
+try {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  firebaseConfig = require('../../firebase-applet-config.json');
+} catch {
+  // fallback if config file is deleted
+}
 
 export const SHEETS_SCOPES = [
   'https://www.googleapis.com/auth/spreadsheets.readonly',
 ];
 
-const app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const activeConfig = firebaseConfig.apiKey && firebaseConfig.apiKey.length > 5 ? firebaseConfig : null;
+const app = getApps().length > 0 ? getApps()[0] : (activeConfig ? initializeApp(activeConfig) : null);
+const auth = app ? getAuth(app) : null;
 
 const provider = new GoogleAuthProvider();
 for (const scope of SHEETS_SCOPES) {
@@ -28,6 +44,10 @@ export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: () => void
 ) => {
+  if (!auth) {
+    onAuthFailure?.();
+    return () => {};
+  }
   return onAuthStateChanged(auth, (user) => {
     if (user) {
       if (cachedAccessToken) {
@@ -47,6 +67,9 @@ export const googleSignIn = async (): Promise<{
   user: User;
   accessToken: string;
 } | null> => {
+  if (!auth) {
+    throw new Error('Firebase Authentication is not configured.');
+  }
   try {
     isSigningIn = true;
     const result = await signInWithPopup(auth, provider);
@@ -63,9 +86,10 @@ export const googleSignIn = async (): Promise<{
 
 export const getAccessToken = (): string | null => cachedAccessToken;
 
-export const getCurrentUser = (): User | null => auth.currentUser;
+export const getCurrentUser = (): User | null => auth ? auth.currentUser : null;
 
 export const logoutGoogle = async (): Promise<void> => {
+  if (!auth) return;
   await auth.signOut();
   cachedAccessToken = null;
 };
