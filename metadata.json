@@ -1,0 +1,6 @@
+{
+  "name": "Showfloor Studio",
+  "description": "Multiplayer Twitch & Discord gameshow studio with OBS-style modular stage layouts, customizable color themes, and Google Sheets game packs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
