@@ -1231,6 +1231,9 @@ async function startServer() {
         if (msg.type === 'player:leave') {
           room.players.delete(player.id);
           room.clients.delete(clientMeta);
+          if (room.buzzWinnerId === player.id) {
+            room.buzzWinnerId = room.buzzQueueIds[0] || null;
+          }
           checkAllLockedIn(room);
           broadcastRoom(room);
           return;
@@ -1528,9 +1531,16 @@ async function startServer() {
       if (!room) return;
       room.clients.delete(clientMeta);
       if (clientMeta.role === 'player' && clientMeta.playerId) {
-        const player = room.players.get(clientMeta.playerId);
-        if (player) {
-          player.connected = false;
+        // Closing the player screen tab is equivalent to clicking "Leave Game"
+        const leavingPlayerId = clientMeta.playerId;
+        const hasOtherClient = Array.from(room.clients).some(
+          (c) => c.role === 'player' && c.playerId === leavingPlayerId
+        );
+        if (!hasOtherClient) {
+          room.players.delete(leavingPlayerId);
+          if (room.buzzWinnerId === leavingPlayerId) {
+            room.buzzWinnerId = room.buzzQueueIds[0] || null;
+          }
           checkAllLockedIn(room);
           broadcastRoom(room);
         }

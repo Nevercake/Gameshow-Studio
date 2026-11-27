@@ -136,11 +136,31 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
     onExit();
   };
 
+  useEffect(() => {
+    if (!hasJoinedAttempt || !activeRoom) return;
+
+    const onLeaveTab = () => {
+      send({ type: 'player:leave' });
+      try {
+        sessionStorage.removeItem(`showfloor_player_${activeRoom}`);
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener('beforeunload', onLeaveTab);
+    window.addEventListener('pagehide', onLeaveTab);
+    return () => {
+      window.removeEventListener('beforeunload', onLeaveTab);
+      window.removeEventListener('pagehide', onLeaveTab);
+    };
+  }, [hasJoinedAttempt, activeRoom, send]);
+
   if (kickedMessage) {
     return (
       <div className="min-h-screen bg-[#0B0E14] flex items-center justify-center p-5">
         <div className="max-w-sm w-full bg-[#141A26] border border-slate-800 rounded-2xl p-6 text-center">
-          <h1 className="font-display text-2xl font-bold text-white mb-2">Removed from Show</h1>
+          <h1 className="font-display text-2xl font-bold text-white mb-2">Removed from Game</h1>
           <p className="text-sm text-slate-400 mb-5">{kickedMessage}</p>
           <button
             onClick={onExit}
@@ -329,10 +349,12 @@ export const PlayerController: React.FC<PlayerControllerProps> = ({
           </div>
           <button
             onClick={handleLeave}
-            className="p-2 rounded-xl border border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
-            title="Leave Show"
+            className="px-2.5 py-1.5 rounded-xl border border-white/10 hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-1.5 text-xs text-slate-300 hover:text-white"
+            title="Leave Game"
+            aria-label="Leave Game"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline font-semibold">Leave Game</span>
           </button>
         </div>
       </header>
